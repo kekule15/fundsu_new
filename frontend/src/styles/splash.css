@@ -1,28 +1,13 @@
-/* src/styles/splash.css */
+/* Splash — dark branded loading (Slice 1) */
 .splash-container {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  background: white;
+  min-height: 100vh; display: flex; flex-direction: column; gap: 1.4rem;
+  align-items: center; justify-content: center; padding: 2rem; text-align: center;
 }
-
-.splash-logo {
-  width: 100px;
-  height: 100px;
-  margin-bottom: 1rem;
-  animation: fadeIn 1.5s ease-in-out;
+.splash-text { filter: brightness(1.15); }
+.splash-spinner {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 3px solid var(--fu-border); border-top-color: var(--fu-accent-2);
+  animation: splash-spin .9s linear infinite;
 }
-
-.splash-text {
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: #111;
-  animation: fadeIn 2s ease-in-out;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+.splash-caption { color: var(--fu-text-2); font-size: .95rem; font-weight: 600; }
+@keyframes splash-spin { to { transform: rotate(360deg); } }

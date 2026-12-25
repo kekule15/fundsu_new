@@ -1,5 +1,6 @@
 "use client";
 
+import { Menu, Plus, Wallet } from "lucide-react";
 import { useSidebar } from "@/context/SidebarContext";
 import { logoText, userAvatarDefault } from "@/utils/media_files";
 import { useAuth } from "@/context/AuthContext";
@@ -9,59 +10,52 @@ import { SidebarPages } from "@/utils/sidebar_utils";
 
 export function Navbar() {
   const { setActiveItem, toggleSidebar } = useSidebar();
-  const { loading: loadingUser, user } = useAuth();
+  const { user } = useAuth();
 
   return (
     <nav className="navbar">
       <div className="navbar-container">
-        {/* Left: Menu button + Logo (only on mobile/tablet) */}
         <div className="navbar-left">
-          <button className="menu-button" onClick={toggleSidebar}>
-            ☰
+          <button className="menu-button" onClick={toggleSidebar} aria-label="Open menu">
+            <Menu size={20} />
           </button>
-          <a
-            href="#"
+          <button
             className="logo-link mobile-logo"
-            onClick={(e) => {
-              e.preventDefault();
-              setActiveItem("Feeds");
-            }}
+            onClick={() => setActiveItem(SidebarPages.FEEDS)}
+            aria-label="FundsU home"
           >
-            <CircularImage src={logoText} alt="FundsU Logo" size={48} />
-          </a>
-          <span className="greeting-text">Welcome</span>
-          {user && <span className="greeting-text">{user.name || "User"}</span>}
+            <CircularImage src={logoText} alt="FundsU Logo" size={42} />
+          </button>
+          <div className="greeting">
+            <span className="greeting-eyebrow">{user ? "Welcome back" : "Browsing as guest"}</span>
+            <span className="greeting-text">{user ? user.name || "FundsU creator" : "Discover campaigns"}</span>
+          </div>
         </div>
 
-        {/* Right: Avatar */}
-
         <div className="navbar-right">
-          {user && (
-            <button
-              className="avatar-button"
-              onClick={() => setActiveItem(SidebarPages.PROFILE)}
-            >
-              <CircularImage
-                src={user.profile_url?.toString() || userAvatarDefault}
-                alt="User Avatar"
-                size={48}
-              />
+          {user ? (
+            <button className="navbar-cta" onClick={() => setActiveItem(SidebarPages.MY_CAMPAIGNS)}>
+              <Plus size={17} /> <span>Start a campaign</span>
             </button>
+          ) : (
+            <>
+              <span className="guest-chip">Guest</span>
+              <button className="navbar-cta" onClick={() => setActiveItem(SidebarPages.WALLET)}>
+                <Wallet size={17} /> <span>Connect wallet</span>
+              </button>
+            </>
           )}
-          {user === null && (
-            <button
-              className="avatar-button"
-              onClick={() => setActiveItem(SidebarPages.PROFILE)}
-            >
-              <CircularImage
-                src=""
-                fallbackSrc=""
-                alt="Guest Avatar"
-                size={48}
-              />
-              {/* <span className="avatar-name">Guest</span> */}
-            </button>
-          )}
+          <button
+            className="avatar-button"
+            onClick={() => setActiveItem(SidebarPages.PROFILE)}
+            aria-label={user ? "Open profile" : "Open profile and connect wallet"}
+          >
+            <CircularImage
+              src={user?.profile_url?.toString() || userAvatarDefault}
+              alt={user ? "User Avatar" : "Guest Avatar"}
+              size={42}
+            />
+          </button>
         </div>
       </div>
     </nav>

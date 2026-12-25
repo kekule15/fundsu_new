@@ -1,6 +1,18 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+
+// Sidebar views are shareable via ?view=… without changing the internal
+// navigation logic (campaign details / create still use internal views).
+const VIEW_SLUGS: Record<string, string> = {
+  Feeds: "feeds",
+  "My Campaigns": "my-campaigns",
+  Wallet: "wallet",
+  Profile: "profile",
+};
+const SLUG_VIEWS: Record<string, string> = Object.fromEntries(
+  Object.entries(VIEW_SLUGS).map(([label, slug]) => [slug, label])
+);
 
 // Define internal view enums for each sidebar item
 export const FeedsInternalViews = {
@@ -60,13 +72,38 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
     setIsSidebarOpen(!isSidebarOpen);
   };
 
-  // Set active item and reset internal navigation
-  const setActiveItem = (item: string) => {
+  const applyActiveItem = (item: string) => {
     setActiveItemState(item);
     setInternalView("list");
     setInternalViewHistory([]);
     setCurrentViewTitle(item);
   };
+
+  // Set active item, reset internal navigation, and sync the URL so the
+  // view can be shared/bookmarked and browser Back works.
+  const setActiveItem = (item: string) => {
+    applyActiveItem(item);
+    const slug = VIEW_SLUGS[item];
+    if (slug && typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("view") !== slug) {
+        url.searchParams.set("view", slug);
+        window.history.pushState(null, "", url);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const slug = new URLSearchParams(window.location.search).get("view");
+      const item = slug ? SLUG_VIEWS[slug] : undefined;
+      if (item) applyActiveItem(item);
+    };
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const navigateToInternalView = (viewName: string, viewTitle: string) => {
     // Add current state to history
