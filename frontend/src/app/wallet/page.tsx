@@ -1,7 +1,7 @@
 "use client";
 
 import Transaction from "./transaction";
-import "../../styles/wallet.css";
+import "../../styles/wallet-profile.css";
 import { useCampaign } from "@/context/CampaignContext";
 import { useAuth } from "@/context/AuthContext";
 import ConnectWalletComponent from "@/components/ConnectWalletComponent";
@@ -94,12 +94,13 @@ export default function MyWallet() {
 
         <div className="wallet-buttons">
           <button className="wallet-btn deposit-btn" onClick={deposit}>
-            Deposit
+            Get Devnet SOL
           </button>
           <button className="wallet-btn withdraw-btn" onClick={withdraw}>
             Transfer
           </button>
         </div>
+        <p className="wallet-note">Solana Devnet only — this SOL has no real value. Copy your address above and paste it into the faucet. Direct transfers are not available yet.</p>
       </div>
 
       {/* Transaction Section */}

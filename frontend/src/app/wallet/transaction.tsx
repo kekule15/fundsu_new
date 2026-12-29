@@ -14,7 +14,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 // css
-import "../../styles/transaction.css";
+import "../../styles/wallet-profile.css";
 import { normalizeTimestamp } from "@/utils/app_helpers";
 import { lamportsToSol } from "@/utils/converters";
 

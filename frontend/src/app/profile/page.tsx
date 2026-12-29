@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { UserProfile } from "@/types/user";
 import { useAuth } from "@/context/AuthContext";
 import ConnectWalletComponent from "@/components/ConnectWalletComponent";
-import "../../styles/profile.css";
+import "../../styles/wallet-profile.css";
 import { normalizeTimestamp } from "@/utils/app_helpers";
 import { CircularImage } from "@/components/CircularAvatar";
 import { userAvatarDefault } from "@/utils/media_files";
