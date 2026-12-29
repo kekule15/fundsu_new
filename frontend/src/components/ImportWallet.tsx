@@ -1,50 +1,51 @@
-// components/ImportWallet.tsx
 "use client";
+import { ChangeEvent, ClipboardEvent, useRef, useState } from "react";
+import { Eye, EyeOff, Upload } from "lucide-react";
+import "../styles/wallet-gate.css";
+import { useWalletGeneration } from "@/context/WalletGenerationContext";
 
-import React, { useState, useRef, ChangeEvent } from 'react';
-import "../styles/ImportWallet.css";
-import { useWalletGeneration } from '@/context/WalletGenerationContext';
-
-interface ImportWalletProps {
-  onConfirm: () => void;
-}
-
-export default function ImportWallet({ onConfirm }: ImportWalletProps) {
-  const [seedPhrase, setSeedPhrase] = useState<string[]>(Array(12).fill(''));
+export default function ImportWallet({ onConfirm }: { onConfirm: () => void }) {
+  const [seedPhrase, setSeedPhrase] = useState<string[]>(Array(12).fill(""));
   const [isUploading, setIsUploading] = useState(false);
-  const [error, setError] = useState('');
+  const [isImporting, setIsImporting] = useState(false);
+  const [showWords, setShowWords] = useState(false);
+  const [error, setError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { restoreFromSeedPhrase } = useWalletGeneration();
+  const filled = seedPhrase.filter((w) => w.trim()).length;
 
   const handleInputChange = (index: number, value: string) => {
-    const newSeedPhrase = [...seedPhrase];
-    newSeedPhrase[index] = value;
-    setSeedPhrase(newSeedPhrase);
+    const next = [...seedPhrase];
+    next[index] = value.trim().toLowerCase();
+    setSeedPhrase(next);
+  };
+
+  // Pasting a full phrase into any box distributes the words in order.
+  const handlePaste = (e: ClipboardEvent<HTMLInputElement>) => {
+    const words = e.clipboardData.getData("text").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (words.length > 1) {
+      e.preventDefault();
+      setSeedPhrase(Array.from({ length: 12 }, (_, i) => words[i] ?? ""));
+    }
   };
 
   const handleFileUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-
     setIsUploading(true);
-    setError('');
-
+    setError("");
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
-        const content = e.target?.result as string;
-        const parsedData = JSON.parse(content);
-        
-        // Check if it's our generated file
-        if (parsedData && parsedData.source === 'solana-wallet-app' && Array.isArray(parsedData.seedPhrase)) {
-          setSeedPhrase(parsedData.seedPhrase);
-          setIsUploading(false);
+        const parsedData = JSON.parse(e.target?.result as string);
+        if (parsedData?.source === "solana-wallet-app" && Array.isArray(parsedData.seedPhrase)) {
+          setSeedPhrase(Array.from({ length: 12 }, (_, i) => parsedData.seedPhrase[i] ?? ""));
         } else {
-          setError('Invalid wallet file format');
-          setIsUploading(false);
+          setError("Invalid wallet file format");
         }
-      } catch (err) {
-        setError('Failed to read wallet file');
+      } catch {
+        setError("Failed to read wallet file");
+      } finally {
         setIsUploading(false);
       }
     };
@@ -52,67 +53,66 @@ export default function ImportWallet({ onConfirm }: ImportWalletProps) {
   };
 
   const handleImport = async () => {
-    setError('');
+    setError("");
+    if (filled !== 12) {
+      setError("Please fill in all 12 seed phrase words");
+      return;
+    }
+    setIsImporting(true);
     try {
-      if (seedPhrase.some(word => !word.trim())) {
-        setError('Please fill in all seed phrase words');
-        return;
-      }
-
-      await restoreFromSeedPhrase(seedPhrase);
+      await restoreFromSeedPhrase(seedPhrase.map((w) => w.trim().toLowerCase()));
       onConfirm();
-    } catch (err) {
-      setError('Invalid seed phrase. Please check your words and try again.');
+    } catch {
+      setError("Invalid seed phrase. Please check your words and try again.");
+    } finally {
+      setIsImporting(false);
     }
   };
 
   return (
     <div className="import-wallet">
       <div className="upload-section">
-        <h3>Upload Wallet File</h3>
-        <p>Select a wallet file previously exported from this platform</p>
-        <input
-          type="file"
-          ref={fileInputRef}
-          onChange={handleFileUpload}
-          accept=".txt,.json"
-          style={{ display: 'none' }}
-        />
-        <button 
-          className="upload-button"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={isUploading}
-        >
-          {isUploading ? 'Processing...' : 'Choose Wallet File'}
-        </button>
+        <h3>Upload wallet file</h3>
+        <p>Select a backup file previously exported from FundsU.</p>
+        <input type="file" ref={fileInputRef} onChange={handleFileUpload} accept=".txt,.json" style={{ display: "none" }} />
+        <div className="gate-actions">
+          <button className="upload-button" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
+            <Upload size={15} /> {isUploading ? "Processing…" : "Choose wallet file"}
+          </button>
+        </div>
       </div>
-
-      <div className="divider">
-        <span>OR</span>
-      </div>
-
+      <div className="divider"><span>OR</span></div>
       <div className="manual-import">
-        <h3>Enter Seed Phrase Manually</h3>
-        <p>Enter your 12-word seed phrase in order</p>
-        
+        <h3>Enter seed phrase</h3>
+        <p>Type the 12 words in order, or paste the whole phrase into any box. It never leaves this device.</p>
         <div className="seed-phrase-grid">
           {seedPhrase.map((word, index) => (
             <div key={index} className="seed-word-input">
-              <label>{index + 1}.</label>
+              <label htmlFor={`seed-word-${index}`}>{index + 1}.</label>
               <input
-                type="text"
+                id={`seed-word-${index}`}
+                type={showWords ? "text" : "password"}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 value={word}
                 onChange={(e) => handleInputChange(index, e.target.value)}
+                onPaste={handlePaste}
                 placeholder={`Word ${index + 1}`}
               />
             </div>
           ))}
         </div>
-
-        {error && <div className="error-message">{error}</div>}
-
-        <button className="import-button" onClick={handleImport}>
-          Import Wallet
+        <p className="import-progress">{filled} of 12 words entered</p>
+        <div className="gate-actions">
+          <button className="reveal-button" onClick={() => setShowWords((s) => !s)}>
+            {showWords ? <EyeOff size={15} /> : <Eye size={15} />}
+            {showWords ? "Hide words" : "Show words"}
+          </button>
+        </div>
+        {error && <div className="error-message" role="alert">{error}</div>}
+        <button className="import-button" onClick={handleImport} disabled={isImporting || filled !== 12}>
+          {isImporting ? "Importing…" : "Import Wallet"}
         </button>
       </div>
     </div>

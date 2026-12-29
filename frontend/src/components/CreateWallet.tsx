@@ -1,103 +1,102 @@
-// components/CreateWallet.tsx
 "use client";
+import { useState } from "react";
+import { AlertTriangle, Copy, Download, Eye, EyeOff, KeyRound } from "lucide-react";
+import "../styles/wallet-gate.css";
+import { useWalletGeneration } from "@/context/WalletGenerationContext";
 
-import React, { useState } from 'react';
-import "../styles/CreateWallet.css";
-import { useWalletGeneration } from '@/context/WalletGenerationContext';
-
-interface CreateWalletProps {
-  onConfirm: () => void;
-}
-
-export default function CreateWallet({ onConfirm }: CreateWalletProps) {
+export default function CreateWallet({ onConfirm }: { onConfirm: () => void }) {
   const [isCopied, setIsCopied] = useState(false);
   const [hasSaved, setHasSaved] = useState(false);
+  const [understood, setUnderstood] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const { seedPhrase, generateNewSeedPhrase } = useWalletGeneration();
+  const generated = seedPhrase.length === 12;
 
-  React.useEffect(() => {
-    if (seedPhrase.length === 0) {
-      generateNewSeedPhrase();
-    }
-  }, [generateNewSeedPhrase, seedPhrase.length]);
-
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(seedPhrase.join(' '));
+  const copyToClipboard = async () => {
+    await navigator.clipboard.writeText(seedPhrase.join(" "));
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
   };
 
   const downloadSeedPhrase = () => {
     const data = {
-      source: 'solana-wallet-app',
+      source: "solana-wallet-app",
       seedPhrase,
       date: new Date().toISOString(),
-      warning: 'Never share this file with anyone. Anyone with your seed phrase can access your funds.'
+      warning: "Never share this file with anyone. Anyone with your seed phrase can access your funds.",
     };
-
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = `solana-wallet-backup-${new Date().toISOString().split('T')[0]}.txt`;
+    a.download = `solana-wallet-backup-${new Date().toISOString().split("T")[0]}.txt`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    
     setHasSaved(true);
   };
 
   return (
     <div className="create-wallet">
       <div className="warning-banner">
-        <h3>Important Security Warning</h3>
+        <h3><AlertTriangle size={18} /> Your seed phrase is your wallet</h3>
         <p>
-          Your seed phrase is the key to your wallet. Anyone with these words can access your funds.
-          Never share it with anyone, and store it securely.
+          Anyone with these 12 words can access your funds. FundsU cannot recover
+          them. Write them down offline, in order, and never share them — not even
+          with us.
         </p>
       </div>
 
-      <div className="seed-phrase-display">
-        <h3>Your Seed Phrase</h3>
-        <p>Write down these words in order and keep them somewhere safe:</p>
-        
-        <div className="seed-phrase-grid">
-          {seedPhrase.map((word, index) => (
-            <div key={index} className="seed-word">
-              <span className="word-number">{index + 1}.</span>
-              <span className="word-text">{word}</span>
+      {!generated ? (
+        <>
+          <div className="confirmation-check">
+            <label>
+              <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
+              I understand that if I lose my seed phrase, I lose access to this wallet.
+            </label>
+          </div>
+          <button className="generate-button" disabled={!understood} onClick={() => generateNewSeedPhrase()}>
+            <KeyRound size={16} /> Generate my seed phrase
+          </button>
+        </>
+      ) : (
+        <>
+          <div className="seed-phrase-display">
+            <h3>Your seed phrase</h3>
+            <p>Make sure nobody is watching your screen, then reveal and write the words down in order.</p>
+            <div className={`seed-phrase-grid ${revealed ? "" : "is-blurred"}`} aria-hidden={!revealed}>
+              {seedPhrase.map((word, index) => (
+                <div key={index} className="seed-word">
+                  <span className="word-number">{index + 1}.</span>
+                  <span className="word-text">{word}</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-
-        <div className="seed-actions">
-          <button className="copy-button" onClick={copyToClipboard}>
-            {isCopied ? 'Copied!' : 'Copy to Clipboard'}
+            <div className="seed-actions">
+              <button className="reveal-button" onClick={() => setRevealed((r) => !r)}>
+                {revealed ? <EyeOff size={15} /> : <Eye size={15} />}
+                {revealed ? "Hide" : "Reveal"}
+              </button>
+              <button className="copy-button" onClick={copyToClipboard} disabled={!revealed}>
+                <Copy size={15} /> {isCopied ? "Copied!" : "Copy"}
+              </button>
+              <button className="download-button" onClick={downloadSeedPhrase}>
+                <Download size={15} /> Download backup
+              </button>
+            </div>
+          </div>
+          <div className="confirmation-check">
+            <label>
+              <input type="checkbox" checked={hasSaved} onChange={(e) => setHasSaved(e.target.checked)} />
+              I have saved my seed phrase in a secure location.
+            </label>
+          </div>
+          <button className="continue-button" onClick={onConfirm} disabled={!hasSaved}>
+            Continue to Verification
           </button>
-          <button className="download-button" onClick={downloadSeedPhrase}>
-            Download Backup File
-          </button>
-        </div>
-      </div>
-
-      <div className="confirmation-check">
-        <label>
-          <input 
-            type="checkbox" 
-            checked={hasSaved} 
-            onChange={(e) => setHasSaved(e.target.checked)} 
-          />
-           I have saved my seed phrase in a secure location
-        </label>
-      </div>
-
-      <button 
-        className="continue-button" 
-        onClick={onConfirm}
-        disabled={!hasSaved}
-      >
-        Continue to Verification
-      </button>
+        </>
+      )}
     </div>
   );
 }

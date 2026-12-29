@@ -1,10 +1,11 @@
 "use client";
-
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
+import { Plus } from "lucide-react";
 import { CampaignCard } from "@/components/CampaignCard";
 import CampaignDetails from "./campaignDetails";
 import CreateCampaign from "./createCampaign";
-import "../../styles/myCampaign.css";
+import "../../styles/my-campaigns.css";
+import "../../styles/feed.css";
 import { useCampaign } from "@/context/CampaignContext";
 import { useAuth } from "@/context/AuthContext";
 import ConnectWalletComponent from "@/components/ConnectWalletComponent";
@@ -13,122 +14,87 @@ import type { Campaign } from "@/types/campaign";
 import { lamportsToSol } from "@/utils/converters";
 
 export default function MyCampaigns() {
-  const { loading: authLoading, user, getUserProfile } = useAuth();
+  const { user } = useAuth();
+  const { userCampaigns, loading, selectCampaign, selectedCampaign } = useCampaign();
+  const { internalView, navigateToInternalView, goBack, internalViewHistory } = useSidebar();
 
-  if (!user) {
-    return <ConnectWalletComponent />;
-  }
-
-  const { userCampaigns, loading, selectCampaign, selectedCampaign } =
-    useCampaign();
-  const { internalView, navigateToInternalView, goBack, internalViewHistory } =
-    useSidebar();
-
-  const handleCampaignClick = async (campaign: Campaign) => {
-    selectCampaign(campaign);
-
-    navigateToInternalView(
-      MyCampaignsInternalViews.CAMPAIGN_DETAILS,
-      "Campaign details"
-    );
-  };
-
-  // === Insights / Metrics ===
   const { activeCampaigns, completedCampaigns, totalRaised } = useMemo(() => {
     const active = userCampaigns.filter((c) => c.locked && !c.closed);
     const completed = userCampaigns.filter((c) => !c.locked || c.closed);
-
-    const raised = userCampaigns.reduce(
-      (sum, c) => sum + (c.current_amount || 0),
-      0
-    );
-    // For now, assuming "totalContributed" = sum of contributions across campaigns where user contributed.
-    // If you track contributions separately, you can refine this.
-    // const contributed = userCampaigns
-    //   .filter((c) => c.contributors_count && c.contributors_count > 0)
-    //   .reduce((sum, c) => sum + (c.current_amount || 0), 0);
-
-    return {
-      activeCampaigns: active,
-      completedCampaigns: completed,
-      totalRaised: raised,
-    };
+    const raised = userCampaigns.reduce((sum, c) => sum + (c.current_amount || 0), 0);
+    return { activeCampaigns: active, completedCampaigns: completed, totalRaised: raised };
   }, [userCampaigns]);
 
-  if (loading)
-    return <div className="loading-text">Loading your campaigns...</div>;
+  if (!user) return <ConnectWalletComponent />;
+
+  const handleCampaignClick = (campaign: Campaign) => {
+    selectCampaign(campaign);
+    navigateToInternalView(MyCampaignsInternalViews.CAMPAIGN_DETAILS, "Campaign details");
+  };
+
+  if (loading) {
+    return (
+      <div className="campaign-grid" aria-label="Loading your campaigns">
+        {[0, 1, 2].map((i) => <div key={i} className="campaign-skeleton" />)}
+      </div>
+    );
+  }
+
+  if (internalView === MyCampaignsInternalViews.CREATE_CAMPAIGN) {
+    return <CreateCampaign onBack={goBack} />;
+  }
+  if (internalView === MyCampaignsInternalViews.CAMPAIGN_DETAILS && selectedCampaign) {
+    return <CampaignDetails />;
+  }
 
   return (
-    <>
-      {internalView === MyCampaignsInternalViews.CREATE_CAMPAIGN && (
-        <CreateCampaign onBack={goBack} /> // Pass goBack directly, not as lambda
-      )}
+    <div className="my-campaigns-page">
+      <div className="insights-grid">
+        <div className="insight-card"><h3>Total Campaigns</h3><p>{userCampaigns.length}</p></div>
+        <div className="insight-card"><h3>Active</h3><p>{activeCampaigns.length}</p></div>
+        <div className="insight-card"><h3>Completed</h3><p>{completedCampaigns.length}</p></div>
+        <div className="insight-card"><h3>Total Raised</h3><p>{lamportsToSol(totalRaised)} SOL</p></div>
+        <div className="insight-card"><h3>Your Contributions</h3><p>{lamportsToSol(user.total_contributions ?? 0)} SOL</p></div>
+      </div>
 
-      {internalView === MyCampaignsInternalViews.CAMPAIGN_DETAILS &&
-        selectedCampaign && <CampaignDetails />}
-
-      {internalViewHistory.length === 0 && internalView === "list" && (
-        <div className="my-campaigns-page">
-          {/* Insights Section */}
-          <div className="insights-section">
-            <div className="insights-grid">
-              <div className="insight-card">
-                <h3>Total Campaigns</h3>
-                <p>{userCampaigns.length}</p>
-              </div>
-              <div className="insight-card">
-                <h3>Active Campaigns</h3>
-                <p>{activeCampaigns.length}</p>
-              </div>
-              <div className="insight-card">
-                <h3>Completed Campaigns</h3>
-                <p>{completedCampaigns.length}</p>
-              </div>
-              <div className="insight-card">
-                <h3>Total Raised</h3>
-                <p>{lamportsToSol(totalRaised)} SOL</p>
-              </div>
-              <div className="insight-card">
-                <h3>Your Contributions</h3>
-                <p>{lamportsToSol(user.total_contributions ?? 0)} SOL</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Active Campaigns */}
+      {userCampaigns.length === 0 ? (
+        <div className="my-empty">
+          <h2>No campaigns yet</h2>
+          <p>Create your first campaign on Solana Devnet. Funds stay locked until your target is reached, then only you can withdraw.</p>
+          <button className="feed-cta-primary" onClick={() => navigateToInternalView(MyCampaignsInternalViews.CREATE_CAMPAIGN, "Create campaign")}>
+            <Plus size={16} /> Start a campaign
+          </button>
+        </div>
+      ) : (
+        <>
           <section>
             <h2 className="section-title">Active Campaigns</h2>
-            <div className="campaign-grid">
-              {activeCampaigns.map((c) => (
-                <div key={c.id} onClick={() => handleCampaignClick(c)}>
-                  <CampaignCard campaign={c} />
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Completed Campaigns */}
-          <section>
-            {completedCampaigns.length !== 0 && (
-              <>
-                <h2 className="section-title">Completed Campaigns</h2>
-                <div className="campaign-grid">
-                  {completedCampaigns.map((c) => (
-                    <div
-                      key={c.id}
-                      onClick={async () => {
-                        handleCampaignClick(c);
-                      }}
-                    >
-                      <CampaignCard campaign={c} />
-                    </div>
-                  ))}
-                </div>
-              </>
+            {activeCampaigns.length === 0 ? (
+              <p className="feed-section-empty">No active campaigns.</p>
+            ) : (
+              <div className="campaign-grid">
+                {activeCampaigns.map((c) => (
+                  <button key={c.id} className="campaign-card-button" onClick={() => handleCampaignClick(c)}>
+                    <CampaignCard campaign={c} />
+                  </button>
+                ))}
+              </div>
             )}
           </section>
-        </div>
+          {completedCampaigns.length > 0 && (
+            <section>
+              <h2 className="section-title">Completed Campaigns</h2>
+              <div className="campaign-grid">
+                {completedCampaigns.map((c) => (
+                  <button key={c.id} className="campaign-card-button" onClick={() => handleCampaignClick(c)}>
+                    <CampaignCard campaign={c} />
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       )}
-    </>
+    </div>
   );
 }

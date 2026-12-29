@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { UserProfile } from "@/types/user";
 import { Campaign } from "@/types/campaign";
-import "../../styles/campaignDetails.css";
+import "../../styles/my-campaigns.css";
 import Transaction from "../wallet/transaction"; // Assuming you have this component
 import { useAuth } from "@/context/AuthContext";
 import { useTransactions } from "@/context/TransactionContext";
@@ -48,10 +48,10 @@ export default function CampaignDetails() {
   };
 
   useEffect(() => {
-    if (campaign.author !== null) {
+    if (selectedCampaign?.author) {
       try {
         setExternalUserState(true);
-        getUserProfile(campaign.author).then((profile) => {
+        getUserProfile(selectedCampaign.author).then((profile) => {
           setExternalUserProfile(profile);
           setExternalUserState(false);
         });
@@ -245,8 +245,8 @@ export default function CampaignDetails() {
               {campaign.closed
                 ? "Closed"
                 : campaign.locked
-                ? "Locked"
-                : "Active"}
+                ? "Locked until goal"
+                : "Goal reached"}
             </span>
           </div>
         </div>
@@ -256,7 +256,7 @@ export default function CampaignDetails() {
           <div className="progress-bar">
             <div
               className="progress-bar-fill"
-              style={{ width: `${percentFunded}%` }}
+              style={{ width: `${Math.min(100, Math.max(0, percentFunded))}%` }}
             ></div>
           </div>
           <div className="progress-text">
