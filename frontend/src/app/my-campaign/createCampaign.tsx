@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Rocket } from "lucide-react";
 import "../../styles/my-campaigns.css";
 import { useCampaign } from "@/context/CampaignContext";
+import { ImageUpload } from "@/components/ImageUpload";
 
 // On-chain limits from the Anchor program (states.rs).
 const TITLE_MAX = 32;
@@ -37,10 +38,6 @@ export default function CreateCampaign({ onBack }: { onBack: () => void }) {
       setError("Target amount must be greater than 0 SOL.");
       return;
     }
-    if (imageUrl && !validImage(imageUrl)) {
-      setError("Image URL must end with .jpg, .jpeg, .png, .gif, or .webp.");
-      return;
-    }
     try {
       const tx = await initializeCampaign(title.trim(), description.trim(), target, imageUrl || undefined);
       setSuccess(`Campaign created on Devnet. Transaction: ${tx}`);
@@ -70,13 +67,7 @@ export default function CreateCampaign({ onBack }: { onBack: () => void }) {
             <input type="number" value={targetAmount} placeholder="0.5" min="0" step="any" onChange={(e) => setTargetAmount(e.target.value)} required />
             <span className="hint">Funds stay locked until this target is reached. Devnet SOL only.</span>
           </label>
-          <label>
-            Image URL (optional)
-            <input type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://example.com/image.png" />
-          </label>
-          {imageUrl && validImage(imageUrl) && (
-            <img src={imageUrl} alt="Campaign preview" className="preview-img" />
-          )}
+          <ImageUpload folder="fundsu/campaigns" label="Campaign banner (optional)" value={imageUrl || undefined} onUploaded={setImageUrl} aspect="banner" />
           {error && <p className="error-text" role="alert">{error}</p>}
           {success && <p className="success-text" role="status">{success}</p>}
           <div>

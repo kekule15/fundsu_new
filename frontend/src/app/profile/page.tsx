@@ -9,6 +9,7 @@ import { normalizeTimestamp } from "@/utils/app_helpers";
 import { CircularImage } from "@/components/CircularAvatar";
 import { userAvatarDefault } from "@/utils/media_files";
 import { lamportsToSol } from "@/utils/converters";
+import { ImageUpload } from "@/components/ImageUpload";
 
 export default function Profile() {
   const {
@@ -47,9 +48,8 @@ export default function Profile() {
   }
 
   const validateImageUrl = (url: string) => {
-    if (!url) return true; // Empty URL is valid (will use default avatar)
-    const validExtensions = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
-    return validExtensions.some((ext) => url.toLowerCase().endsWith(ext));
+    if (!url) return true;
+    return url.startsWith("https://");
   };
 
   const handleSave = async () => {
@@ -227,25 +227,7 @@ export default function Profile() {
               </div>
 
               {isEditing && (
-                <div className="image-url-input">
-                  <label htmlFor="profile-url">Profile Image URL</label>
-                  <input
-                    id="profile-url"
-                    type="url"
-                    value={editedUser.profile_url}
-                    onChange={(e) => {
-                      if (!validateImageUrl(e.target.value)) {
-                        setImageError("Invalid image URL");
-                      } else {
-                        // console.log("Old Profile URL:", editedUser.profile_url);
-                        handleFieldChange("profile_url", e.target.value);
-                        // console.log("Profile URL:", e.target.value);
-                      }
-                    }}
-                    placeholder="https://example.com/your-photo.jpg"
-                  />
-                  {imageError && <p className="error-text">{imageError}</p>}
-                </div>
+                <ImageUpload folder="fundsu/profiles" label="Profile image" aspect="square" value={editedUser.profile_url || undefined} onUploaded={(url) => { setImageError(null); handleFieldChange("profile_url", url); }} />
               )}
             </div>
 
