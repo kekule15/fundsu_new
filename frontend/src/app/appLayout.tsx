@@ -6,7 +6,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { CampaignProvider } from "@/context/CampaignContext";
 import { TransactionProvider } from "@/context/TransactionContext";
 import "../styles/globals.css";
-import "../styles/layout.css";
+import "../styles/shell.css";
 import { Navbar } from "@/components/Navbar";
 import { Sidebar } from "@/components/SideBar";
 import { SplashScreen } from "@/components/SplashScreen";

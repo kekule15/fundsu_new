@@ -5,7 +5,7 @@ import { useSidebar } from "@/context/SidebarContext";
 import { logoText, userAvatarDefault } from "@/utils/media_files";
 import { useAuth } from "@/context/AuthContext";
 import { CircularImage } from "./CircularAvatar";
-import "../styles/navbar.css";
+import "../styles/shell.css";
 import { SidebarPages } from "@/utils/sidebar_utils";
 
 export function Navbar() {
