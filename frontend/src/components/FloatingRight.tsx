@@ -1,46 +1,40 @@
 "use client";
+import { Coins, Lock, Unlock } from "lucide-react";
 import "../styles/FloatingRight.css";
 
+// Replaces the old placeholder Featured Blog card (which linked to
+// example.com) with an honest how-it-works rail.
 export function FloatingRight() {
-  // Sample blog data - you can replace with actual data
-  const blogPost = {
-    title: "The Future of Crowdfunding with Blockchain",
-    description: "Discover how blockchain technology is revolutionizing the crowdfunding space, providing more transparency, security, and global accessibility for both creators and supporters.",
-    imageUrl: "https://images.unsplash.com/photo-1639762681057-408e52192e55?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    readMoreUrl: "https://example.com/blog/blockchain-crowdfunding-future"
-  };
-
-  const truncatedDescription = 
-    blogPost.description.length > 120 
-      ? blogPost.description.substring(0, 120) + "..." 
-      : blogPost.description;
-
   return (
     <aside className="floating-right">
-      <h2 className="floating-title">Featured Blog</h2>
-      <div className="floating-content">
-        <div className="blog-card">
-          <div className="blog-image-container">
-            <img 
-              src={blogPost.imageUrl} 
-              alt={blogPost.title}
-              className="blog-image"
-            />
+      <h2 className="floating-title">How FundsU works</h2>
+      <ol className="how-steps">
+        <li>
+          <Coins size={18} />
+          <div>
+            <strong>Create or contribute</strong>
+            <p>Set a target in SOL, or back a campaign you believe in.</p>
           </div>
-          <div className="blog-content">
-            <h3 className="blog-title">{blogPost.title}</h3>
-            <p className="blog-description">{truncatedDescription}</p>
-            <a 
-              href={blogPost.readMoreUrl} 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="read-more-button"
-            >
-              Read More
-            </a>
+        </li>
+        <li>
+          <Lock size={18} />
+          <div>
+            <strong>Funds stay locked</strong>
+            <p>Contributions sit in the campaign account on Solana Devnet.</p>
           </div>
-        </div>
-      </div>
+        </li>
+        <li>
+          <Unlock size={18} />
+          <div>
+            <strong>Goal met, author withdraws</strong>
+            <p>Only the campaign author can withdraw once the target is reached.</p>
+          </div>
+        </li>
+      </ol>
+      <p className="floating-note">
+        Devnet SOL has no real-world value — this is a portfolio build by
+        4Step Technologies.
+      </p>
     </aside>
   );
 }
