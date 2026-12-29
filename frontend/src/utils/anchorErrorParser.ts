@@ -105,16 +105,25 @@ export const getHumanReadableError = (error: any, idl: anchor.Idl): string => {
     return "Transaction was cancelled by user.";
   }
   
-  if (errorMsg.includes("Insufficient funds")) {
-    return "Insufficient SOL balance for transaction fee.";
+  if (errorMsg.includes("may not be used to pay transaction fees")) {
+    return "Your wallet has no Devnet SOL to pay fees. Top up from the faucet (Wallet → Get Devnet SOL) and try again.";
+  }
+  if (errorMsg.includes("Insufficient funds") || errorMsg.toLowerCase().includes("insufficient lamports") || errorMsg.toLowerCase().includes("insufficient funds for rent")) {
+    return "Insufficient Devnet SOL for rent and fees. Top up your wallet from the faucet and try again.";
+  }
+  if (errorMsg.includes("already in use") || errorMsg.includes("AccountAlreadyInitialized")) {
+    return "A campaign with this title already exists for your wallet. Choose a different title.";
   }
   
   if (errorMsg.includes("DeclaredProgramIdMismatch")) {
     return "Program configuration error. Please contact support.";
   }
 
-  // Default error message
-  return "An unexpected error occurred. Please try again.";
+  // Surface the real cause instead of hiding it behind a generic message.
+  console.error("Unhandled Anchor/Solana error:", error);
+  const detail = error?.message || errorMsg;
+  const logs = Array.isArray(error?.logs) ? error.logs.slice(-3).join(" | ") : "";
+  return logs ? `${detail} — ${logs}` : detail || "An unexpected error occurred. Please try again.";
 };
 
 
