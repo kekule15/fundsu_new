@@ -4,8 +4,8 @@ import { Rocket } from "lucide-react";
 import "../../styles/my-campaigns.css";
 import { useCampaign } from "@/context/CampaignContext";
 import { ImageUpload } from "@/components/ImageUpload";
+import { useToast } from "@/context/ToastContext";
 
-// On-chain limits from the Anchor program (states.rs).
 const TITLE_MAX = 32;
 const DESCRIPTION_MAX = 500;
 
@@ -14,37 +14,31 @@ export default function CreateCampaign({ onBack }: { onBack: () => void }) {
   const [description, setDescription] = useState("");
   const [targetAmount, setTargetAmount] = useState("");
   const [imageUrl, setImageUrl] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
   const { initializeCampaign, createCampaignState, manualSync } = useCampaign();
-
-  const validImage = (url: string) =>
-    [".jpg", ".jpeg", ".png", ".gif", ".webp"].some((ext) => url.toLowerCase().split("?")[0].endsWith(ext));
+  const toast = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    setSuccess(null);
     if (title.trim().length === 0 || title.length > TITLE_MAX) {
-      setError(`Title is required and must be at most ${TITLE_MAX} characters (on-chain limit).`);
+      toast.error("Check the title", `Title is required and must be at most ${TITLE_MAX} characters (on-chain limit).`);
       return;
     }
     if (description.trim().length === 0 || description.length > DESCRIPTION_MAX) {
-      setError(`Description is required and must be at most ${DESCRIPTION_MAX} characters (on-chain limit).`);
+      toast.error("Check the description", `Description is required and must be at most ${DESCRIPTION_MAX} characters (on-chain limit).`);
       return;
     }
     const target = Number(targetAmount);
     if (!Number.isFinite(target) || target <= 0) {
-      setError("Target amount must be greater than 0 SOL.");
+      toast.error("Check the target", "Target amount must be greater than 0 SOL.");
       return;
     }
     try {
       const tx = await initializeCampaign(title.trim(), description.trim(), target, imageUrl || undefined);
-      setSuccess(`Campaign created on Devnet. Transaction: ${tx}`);
+      toast.success("Campaign created", `Live on Solana Devnet. Transaction ${String(tx).slice(0, 12)}…`);
       await manualSync().catch(() => undefined);
-      setTimeout(onBack, 1600);
+      onBack();
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      toast.error("Could not create campaign", err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -67,9 +61,7 @@ export default function CreateCampaign({ onBack }: { onBack: () => void }) {
             <input type="number" value={targetAmount} placeholder="0.5" min="0" step="any" onChange={(e) => setTargetAmount(e.target.value)} required />
             <span className="hint">Funds stay locked until this target is reached. Devnet SOL only.</span>
           </label>
-          <ImageUpload folder="fundsu/campaigns" label="Campaign banner (optional)" value={imageUrl || undefined} onUploaded={setImageUrl} aspect="banner" />
-          {error && <p className="error-text" role="alert">{error}</p>}
-          {success && <p className="success-text" role="status">{success}</p>}
+          <ImageUpload folder="fundsu/campaigns" label="Campaign banner (optional)" value={imageUrl || undefined} onUploaded={(url) => { setImageUrl(url); toast.success("Banner uploaded"); }} aspect="banner" />
           <div>
             <button type="submit" className="submit-btn" disabled={createCampaignState}>
               {createCampaignState ? <span className="loader" /> : <><Rocket size={16} /> Create campaign</>}

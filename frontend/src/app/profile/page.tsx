@@ -10,6 +10,7 @@ import { CircularImage } from "@/components/CircularAvatar";
 import { userAvatarDefault } from "@/utils/media_files";
 import { lamportsToSol } from "@/utils/converters";
 import { ImageUpload } from "@/components/ImageUpload";
+import { useToast } from "@/context/ToastContext";
 
 export default function Profile() {
   const {
@@ -25,6 +26,7 @@ export default function Profile() {
   const [imageError, setImageError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
+  const toast = useToast();
 
   // Initialize editedUser when user data is available
   useEffect(() => {
@@ -73,9 +75,11 @@ export default function Profile() {
         })
         .then(() => {
           setIsEditing(false);
+          toast.success("Profile saved");
         });
     } catch (error) {
       console.error("Failed to update profile:", error);
+      toast.error("Could not save profile", error instanceof Error ? error.message : String(error));
       // Handle error (show message to user)
     } finally {
       setIsSaving(false);

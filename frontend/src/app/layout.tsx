@@ -4,6 +4,7 @@ import "../styles/globals.css";
 import AppLayout from "./appLayout";
 import { WalletGenerationProvider } from "@/context/WalletGenerationContext";
 import { SidebarProvider } from "@/context/SidebarContext";
+import { ToastProvider } from "@/context/ToastContext";
 
 export const metadata: Metadata = {
   title: {
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body suppressHydrationWarning>
+        <ToastProvider>
         <SidebarProvider>
           <WalletGenerationProvider>
             <AuthProvider>
@@ -42,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </AuthProvider>
           </WalletGenerationProvider>
         </SidebarProvider>
+        </ToastProvider>
       </body>
     </html>
   );

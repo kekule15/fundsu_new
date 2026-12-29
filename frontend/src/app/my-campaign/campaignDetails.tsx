@@ -85,8 +85,7 @@ export default function CampaignDetails() {
           console.error("Error contributing:", err);
           alert(`${err}.`);
         } finally {
-          // Manually sync data after a successful contribution
-          await manualSync();
+          await refreshCampaign().catch(() => undefined);
         }
       } else {
         alert("Invalid amount");
@@ -110,8 +109,7 @@ export default function CampaignDetails() {
       console.error("Error contributing:", err);
       alert(`${err}.`);
     } finally {
-      // Manually sync data after a successful contribution
-      await manualSync();
+      await refreshCampaign().catch(() => undefined);
     }
   };
 
