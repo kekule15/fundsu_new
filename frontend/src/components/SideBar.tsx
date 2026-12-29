@@ -2,8 +2,7 @@
 
 import { Megaphone, Plus, Rss, UserRound, Wallet, X } from "lucide-react";
 import { useSidebar } from "@/context/SidebarContext";
-import { logoText } from "@/utils/media_files";
-import { CircularImage } from "./CircularAvatar";
+import { Logo } from "./Logo";
 import "../styles/shell.css";
 import { useAuth } from "@/context/AuthContext";
 import { SidebarPages } from "@/utils/sidebar_utils";
@@ -31,11 +30,7 @@ export function Sidebar() {
       <aside className={`sidebar ${isSidebarOpen ? "sidebar-open" : ""}`} aria-label="Primary">
         <div className="sidebar-header">
           <button className="sidebar-logo" onClick={() => goTo(SidebarPages.FEEDS)} aria-label="FundsU home">
-            <CircularImage src={logoText} alt="FundsU Logo" size={42} />
-            <span>
-              <span className="sidebar-logo-text">Funds<em>U</em></span>
-              <span className="sidebar-tagline">Solana crowdfunding</span>
-            </span>
+            <Logo size={42} />
           </button>
           <button className="sidebar-close" onClick={toggleSidebar} aria-label="Close menu">
             <X size={18} />

@@ -31,10 +31,6 @@ export function FloatingRight() {
           </div>
         </li>
       </ol>
-      <p className="floating-note">
-        Devnet SOL has no real-world value — this is a portfolio build by
-        4Step Technologies.
-      </p>
     </aside>
   );
 }

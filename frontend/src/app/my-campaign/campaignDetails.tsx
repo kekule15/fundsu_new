@@ -9,7 +9,12 @@ import { useTransactions } from "@/context/TransactionContext";
 import TransactionView from "../wallet/transaction";
 import { lamportsToSol } from "@/utils/converters";
 import { useCampaign } from "@/context/CampaignContext";
-import { defaultCampaignImage } from "@/utils/media_files";
+import { GeneratedBanner } from "@/components/GeneratedBanner";
+import { ImageUpload } from "@/components/ImageUpload";
+import { useToast } from "@/context/ToastContext";
+import { doc, updateDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { CAMPAIGN_COLLECTION } from "@/utils/db_constants";
 import { useSidebar } from "@/context/SidebarContext";
 import { SidebarPages } from "@/utils/sidebar_utils";
 
@@ -23,6 +28,8 @@ export default function CampaignDetails() {
   );
 
   const { balance, user, getUserProfile } = useAuth();
+  const toast = useToast();
+  const [bannerUrl, setBannerUrl] = useState<string | null>(null);  
 
   const { loading: txLoading, transactions } = useTransactions();
   const { setActiveItem, toggleSidebar } = useSidebar();
@@ -201,12 +208,17 @@ export default function CampaignDetails() {
 
       {/* Campaign image */}
       <div className="image-container">
-        <img
-          src={campaign.image_url || defaultCampaignImage}
-          alt={campaign.title}
-          className="details-image"
-        />
+        {(bannerUrl || campaign.image_url) ? (
+          <img src={bannerUrl || campaign.image_url} alt={campaign.title} className="details-image" />
+        ) : (
+          <GeneratedBanner title={campaign.title} seed={campaign.campaign_wallet_key || campaign.title} />
+        )}
       </div>
+      {isAuthor && (
+        <div style={{ marginTop: 18 }}>
+          <ImageUpload folder="fundsu/campaigns" label={campaign.image_url || bannerUrl ? "Replace campaign banner" : "Add a campaign banner"} aspect="banner" value={bannerUrl || campaign.image_url || undefined} onUploaded={async (url) => { try { await updateDoc(doc(db, CAMPAIGN_COLLECTION, campaign.id), { image_url: url }); setBannerUrl(url); toast.success("Banner updated"); refreshCampaign().catch(() => undefined); } catch (err) { toast.error("Could not save banner", err instanceof Error ? err.message : String(err)); } }} />
+        </div>
+      )}
 
       {/* Campaign details */}
       <div className="campaign-info">

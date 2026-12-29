@@ -2,7 +2,8 @@
 
 import { Menu, Plus, Wallet } from "lucide-react";
 import { useSidebar } from "@/context/SidebarContext";
-import { logoText, userAvatarDefault } from "@/utils/media_files";
+import { userAvatarDefault } from "@/utils/media_files";
+import { Logo } from "./Logo";
 import { useAuth } from "@/context/AuthContext";
 import { CircularImage } from "./CircularAvatar";
 import "../styles/shell.css";
@@ -24,7 +25,7 @@ export function Navbar() {
             onClick={() => setActiveItem(SidebarPages.FEEDS)}
             aria-label="FundsU home"
           >
-            <CircularImage src={logoText} alt="FundsU Logo" size={42} />
+            <Logo size={38} />
           </button>
           <div className="greeting">
             <span className="greeting-eyebrow">{user ? "Welcome back" : "Browsing as guest"}</span>

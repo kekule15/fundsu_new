@@ -3,7 +3,7 @@ import { CheckCircle2, Heart, Lock, Users } from "lucide-react";
 import { Campaign } from "@/types/campaign";
 import "../styles/CampaignCard.css";
 import { lamportsToSol } from "@/utils/converters";
-import { defaultCampaignImage } from "@/utils/media_files";
+import { GeneratedBanner } from "./GeneratedBanner";
 
 function formatSol(lamports: number) {
   const sol = lamportsToSol(lamports);
@@ -25,7 +25,7 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
   return (
     <article className="campaign-card">
       <div className="campaign-image-container">
-        <img src={campaign.image_url || defaultCampaignImage} alt={campaign.title} />
+        {campaign.image_url ? <img src={campaign.image_url} alt={campaign.title} /> : <GeneratedBanner title={campaign.title} seed={campaign.campaign_wallet_key || campaign.title} />}
         <span className={`campaign-status-pill ${status.className}`}>
           {campaign.closed ? <CheckCircle2 size={13} /> : <Lock size={13} />}
           {status.label}
