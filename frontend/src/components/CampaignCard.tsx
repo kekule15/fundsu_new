@@ -45,7 +45,7 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
           </div>
         </div>
         <div className="campaign-stats">
-          <span><Users size={14} /> {campaign.contributors_count || 0} contributions</span>
+          <span><Users size={14} /> {campaign.contributors_count || 0} {(campaign.contributors_count || 0) === 1 ? "contribution" : "contributions"}</span>
           <span><Heart size={14} /> {campaign.likes || 0}</span>
           <span className="campaign-author" title={campaign.author}>
             {campaign.author.slice(0, 4)}…{campaign.author.slice(-4)}
